@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🕳️ Black Hole To-Do List</title>
+    
+    <!-- นำเข้า Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Orbitron:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ========================================
+           CSS Variables - ระบบสีธีม Black Hole
+           ======================================== */
+        :root {
+            /* สีดำสนิทของหลุมดำ */
+            --void-black: #000000;
+            --event-horizon: #0a0000;
+            --dark-space: #050510;
+            
+            /* สี accretion disk (จานรวมมวล) */
+            --accretion-orange: #ff6b1a;
+            --accretion-yellow: #ffcc00;
+            --accretion-red: #ff1a1a;
+            --accretion-gold: #ffaa00;
+            
+            /* สีแสงรอบหลุมดำ */
+            --photon-ring: #ff4400;
+            --hawking-glow: #ff6600;
+            --plasma-purple: #9900cc;
+            --plasma-blue: #0066ff;
+            
+            /* สีข้อความ */
+            --text-primary: #e8e0d0;
+            --text-secondary: #b0a090;
+            --text-muted: #706050;
+            
+            /* สีพื้นหลังการ์ด */
+            --card-bg: rgba(10, 0, 0, 0.75);
+            --card-border: rgba(255, 100, 0, 0.2);
+            --card-hover: rgba(20, 5, 0, 0.9);
+            
+            /* สีปุ่ม */
+            --btn-primary: linear-gradient(135deg, #ff4400, #ff8800);
+            --btn-danger: linear-gradient(135deg, #cc0000, #ff3300);
+            --btn-edit: linear-gradient(135deg, #ffaa00, #ff6600);
+            
+            /* เงา */
+            --glow-orange: 0 0 25px rgba(255, 100, 0, 0.4);
+            --glow-red: 0 0 25px rgba(255, 50, 0, 0.4);
+            --glow-gold: 0 0 25px rgba(255, 170, 0, 0.4);
+            
+            /* ขนาด */
+            --radius-sm: 6px;
+            --radius-md: 12px;
+            --radius-lg: 18px;
+            --radius-xl: 25px;
+        }
+        
+        /* ========================================
+           Reset & Base
+           ======================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Kanit', sans-serif;
+            background: var(--void-black);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* ========================================
+           Canvas สำหรับ Black Hole Animation
+           ======================================== */
+        #blackhole-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+        
+        /* ========================================
+           อนุภาคฝุ่นที่ถูกดูดเข้าไปในหลุมดำ
+           ======================================== */
+        .particles-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+        
+        .dust-particle {
+            position: absolute;
+            border-radius: 50%;
+            background: var(--accretion-orange);
+            animation: spiralInto 4s ease-in infinite;
+            opacity: 0;
+        }
+        
+        @keyframes spiralInto {
+            0% {
+                opacity: 0;
+                transform: translate(0, 0) scale(0);
+            }
+            20% {
+                opacity: 0.8;
+                transform: translate(calc(var(--x) * 0.5), calc(var(--y) * 0.5)) scale(1);
+            }
+            60% {
+                opacity: 1;
+                transform: translate(calc(var(--x) * 0.8), calc(var(--y) * 0.8)) scale(0.5);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--x), var(--y)) scale(0);
+            }
+        }
+        
+        /* ========================================
+           Header - แถบด้านบน
+           ======================================== */
+        .app-header {
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 100, 0, 0.25);
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 30px rgba(255, 50, 0, 0.15);
+        }
+        
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .logo-icon {
+            font-size: 2.2rem;
+            animation: eventHorizonPulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes eventHorizonPulse {
+            0%, 100% { 
+                transform: scale(1);
+                text-shadow: 0 0 20px rgba(255, 100, 0, 0.5);
+            }
+            50% { 
+                transform: scale(1.1);
+                text-shadow: 0 0 40px rgba(255, 150, 0, 0.8), 0 0 60px rgba(255, 50, 0, 0.4);
+            }
+        }
+        
+        .header-logo h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ff4400, #ffaa00, #ff6600);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+        
+        /* ปุ่มเปลี่ยนธีม */
+        .btn-theme {
+            background: rgba(255, 100, 0, 0.1);
+            border: 1px solid rgba(255, 100, 0, 0.3);
+            color: #ff8800;
+            font-size: 1.4rem;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn-theme:hover {
+            background: rgba(255, 100, 0, 0.25);
+            box-shadow: 0 0 30px rgba(255, 100, 0, 0.5);
+            transform: scale(1.1);
+            color: #ffcc00;
+        }
+        
+        /* ========================================
+           Main Container
+           ======================================== */
+        .app-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* ========================================
+           Form Section
+           ======================================== */
+        .form-section {
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5), inset 0 0 60px rgba(255, 80, 0, 0.03);
+            animation: fadeInUp 0.6s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .form-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 200%;
+            background: radial-gradient(ellipse, rgba(255, 100, 0, 0.05) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .form-section h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            margin-bottom: 1.5rem;
+            color: var(--accretion-orange);
+            text-shadow: 0 0 20px rgba(255, 100, 0, 0.4);
+            letter-spacing: 1px;
+            position: relative;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.2rem;
+        }
+        
+        .form-group {
+            margin-bottom: 0;
+            position: relative;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+        
+        /* Input & Select แบบ Black Hole */
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 100, 0, 0.25);
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            color: var(--text-primary);
+            font-family: 'Kanit', sans-serif;
+            transition: all 0.3s;
+            outline: none;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: var(--accretion-orange);
+            box-shadow: 0 0 20px rgba(255, 100, 0, 0.2), inset 0 0 20px rgba(255, 100, 0, 0.05);
+            background: rgba(10, 0, 0, 0.6);
+        }
+        
+        .form-group input::placeholder {
+            color: rgba(176, 160, 144, 0.5);
+        }
+        
+        .form-group select option {
+            background: #0a0000;
+            color: var(--text-primary);
+        }
+        
+        /* ปุ่ม */
+        .form-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.6rem;
+            border: none;
+            border-radius: var(--radius-xl);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Kanit', sans-serif;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .btn:hover::after {
+            opacity: 1;
+        }
+        
+        .btn-primary {
+            background: var(--btn-primary);
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(255, 100, 0, 0.3);
+        }
+        
+        .btn-primary:hover {
+            box-shadow: 0 6px 30px rgba(255, 100, 0, 0.5);
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background: var(--btn-danger);
+            color: white;
+            box-shadow: 0 4px 20px rgba(255, 50, 0, 0.3);
+        }
+        
+        .btn-danger:hover {
+            box-shadow: 0 6px 30px rgba(255, 50, 0, 0.5);
+            transform: translateY(-2px);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--accretion-orange);
+            color: var(--accretion-orange);
+        }
+        
+        .btn-outline:hover {
+            background: rgba(255, 100, 0, 0.1);
+            box-shadow: 0 0 20px rgba(255, 100, 0, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        /* ========================================
+           Toolbar
+           ======================================== */
+        .list-section {
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5), inset 0 0 60px rgba(255, 80, 0, 0.03);
+        }
+        
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-bottom: 1.5rem;
+            align-items: center;
+        }
+        
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 100, 0, 0.25);
+            border-radius: var(--radius-xl);
+            color: var(--text-primary);
+            font-family: 'Kanit', sans-serif;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+        
+        .search-box input:focus {
+            border-color: var(--accretion-orange);
+            box-shadow: 0 0 20px rgba(255, 100, 0, 0.2);
+            outline: none;
+        }
+        
+        .search-box .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--accretion-orange);
+            opacity: 0.6;
+        }
+        
+        .filter-group {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .filter-group select {
+            padding: 0.75rem 1rem;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 100, 0, 0.25);
+            border-radius: var(--radius-xl);
+            color: var(--text-primary);
+            font-family: 'Kanit', sans-serif;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .filter-group select:focus {
+            border-color: var(--accretion-orange);
+            outline: none;
+            box-shadow: 0 0 15px rgba(255, 100, 0, 0.2);
+        }
+        
+        .filter-group select option {
+            background: #0a0000;
+            color: var(--text-primary);
+        }
+        
+        /* ========================================
+           List Header
+           ======================================== */
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255, 100, 0, 0.15);
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        
+        .task-count-display {
+            font-weight: 500;
+            color: var(--accretion-orange);
+        }
+        
+        .sort-info {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        
+        /* ========================================
+           Todo Items
+           ======================================== */
+        .todo-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+        
+        .empty-message {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+        
+        .empty-icon {
+            font-size: 3.5rem;
+            display: block;
+            margin-bottom: 1rem;
+            animation: eventHorizonPulse 3s ease-in-out infinite;
+        }
+        
+        /* การ์ดงาน */
+        .todo-item {
+            background: rgba(15, 5, 0, 0.6);
+            border: 1px solid rgba(255, 100, 0, 0.15);
+            border-radius: var(--radius-md);
+            padding: 1.1rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.3s;
+            animation: slideIn 0.4s ease-out;
+            position: relative;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+        }
+        
+        .todo-item:hover {
+            background: var(--card-hover);
+            border-color: rgba(255, 100, 0, 0.4);
+            box-shadow: 0 8px 30px rgba(255, 80, 0, 0.15);
+            transform: translateX(3px);
+        }
+        
+        /* แถบสีความสำคัญ */
+        .todo-item.priority-ต่ำ {
+            border-left: 4px solid #888888;
+        }
+        
+        .todo-item.priority-ปานกลาง {
+            border-left: 4px solid var(--accretion-yellow);
+        }
+        
+        .todo-item.priority-สูง {
+            border-left: 4px solid var(--accretion-red);
+            box-shadow: 0 0 15px rgba(255, 30, 0, 0.15);
+        }
+        
+        /* งานเร่งด่วน */
+        .todo-item.urgent {
+            animation: slideIn 0.4s ease-out, urgentGlow 1.5s ease-in-out infinite;
+            border-color: var(--accretion-red) !important;
+        }
+        
+        @keyframes urgentGlow {
+            0%, 100% { box-shadow: 0 0 10px rgba(255, 50, 0, 0.2); }
+            50% { box-shadow: 0 0 25px rgba(255, 50, 0, 0.4); }
+        }
+        
+        /* งานที่เลยกำหนด */
+        .todo-item.overdue {
+            border-color: #ff0000 !important;
+            background: rgba(25, 0, 0, 0.6) !important;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.2);
+        }
+        
+        /* งานที่เสร็จแล้ว */
+        .todo-item.completed {
+            opacity: 0.6;
+        }
+        
+        .todo-item.completed .item-title {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+        
+        /* เนื้อหาการ์ด */
+        .item-content {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .item-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+            color: var(--text-primary);
+        }
+        
+        .item-meta {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            align-items: center;
+        }
+        
+        /* Badge วิชา */
+        .item-subject {
+            background: rgba(255, 100, 0, 0.15);
+            color: var(--accretion-orange);
+            padding: 0.15rem 0.7rem;
+            border-radius: var(--radius-xl);
+            font-size: 0.75rem;
+            font-weight: 500;
+            border: 1px solid rgba(255, 100, 0, 0.3);
+        }
+        
+        /* Badge ความสำคัญ */
+        .priority-badge {
+            padding: 0.15rem 0.5rem;
+            border-radius: var(--radius-xl);
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        
+        .priority-ต่ำ-badge {
+            background: rgba(136, 136, 136, 0.15);
+            color: #aaaaaa;
+            border: 1px solid rgba(136, 136, 136, 0.3);
+        }
+        
+        .priority-ปานกลาง-badge {
+            background: rgba(255, 204, 0, 0.15);
+            color: var(--accretion-yellow);
+            border: 1px solid rgba(255, 204, 0, 0.3);
+        }
+        
+        .priority-สูง-badge {
+            background: rgba(255, 30, 0, 0.15);
+            color: var(--accretion-red);
+            border: 1px solid rgba(255, 30, 0, 0.3);
+        }
+        
+        /* วันที่ */
+        .item-due {
+            display: flex;
+            align-items: center;
+            gap: 0.2rem;
+        }
+        
+        .due-normal {
+            color: var(--text-secondary);
+        }
+        
+        .due-soon {
+            color: var(--accretion-yellow);
+            font-weight: 600;
+            animation: blink 1s ease-in-out infinite;
+        }
+        
+        .due-overdue {
+            color: #ff0000;
+            font-weight: 700;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        
+        /* ปุ่มควบคุม */
+        .item-actions {
+            display: flex;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .status-select {
+            padding: 0.4rem 0.5rem;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 100, 0, 0.2);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-family: 'Kanit', sans-serif;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .status-select:focus {
+            outline: none;
+            border-color: var(--accretion-orange);
+        }
+        
+        .status-select option {
+            background: #0a0000;
+            color: var(--text-primary);
+        }
+        
+        .btn-sm {
+            padding: 0.4rem 0.7rem;
+            font-size: 0.8rem;
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Kanit', sans-serif;
+            font-weight: 500;
+        }
+        
+        .btn-edit {
+            background: var(--btn-edit);
+            color: #1a0a00;
+        }
+        
+        .btn-edit:hover {
+            box-shadow: 0 0 15px rgba(255, 170, 0, 0.5);
+            transform: scale(1.05);
+        }
+        
+        .btn-delete {
+            background: var(--btn-danger);
+            color: white;
+        }
+        
+        .btn-delete:hover {
+            box-shadow: 0 0 15px rgba(255, 30, 0, 0.5);
+            transform: scale(1.05);
+        }
+        
+        /* ========================================
+           Dashboard
+           ======================================== */
+        .dashboard-section {
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5), inset 0 0 60px rgba(255, 80, 0, 0.03);
+        }
+        
+        .dashboard-section h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            margin-bottom: 1.5rem;
+            color: var(--accretion-orange);
+            text-shadow: 0 0 20px rgba(255, 100, 0, 0.4);
+            letter-spacing: 1px;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        /* การ์ดสถิติ */
+        .stat-card {
+            background: rgba(15, 5, 0, 0.6);
+            border: 1px solid rgba(255, 100, 0, 0.15);
+            border-radius: var(--radius-md);
+            padding: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            transition: all 0.3s;
+            cursor: default;
+        }
+        
+        .stat-card:hover {
+            border-color: rgba(255, 100, 0, 0.4);
+            box-shadow: 0 8px 25px rgba(255, 80, 0, 0.15);
+            transform: translateY(-3px);
+        }
+        
+        .stat-icon {
+            font-size: 2rem;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(255, 100, 0, 0.08);
+        }
+        
+        .stat-info h3 {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.15rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .stat-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        
+        .stat-card.total .stat-number { color: var(--accretion-gold); }
+        .stat-card.pending .stat-number { color: var(--accretion-yellow); }
+        .stat-card.completed .stat-number { color: #66cc66; }
+        .stat-card.urgent .stat-number { color: var(--accretion-red); animation: blink 1s ease-in-out infinite; }
+        
+        /* กราฟรายวิชา */
+        .subject-stats {
+            margin-top: 1.5rem;
+        }
+        
+        .subject-stats h3 {
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+        
+        .subject-chart {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            min-height: 130px;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(255, 100, 0, 0.1);
+        }
+        
+        .chart-bar {
+            flex: 1;
+            min-width: 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        
+        .bar-fill {
+            width: 100%;
+            border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+            min-height: 15px;
+            transition: all 0.5s ease;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 0.4rem;
+            color: white;
+            font-weight: bold;
+            font-size: 0.8rem;
+            font-family: 'Orbitron', sans-serif;
+            background: linear-gradient(to top, #ff4400, #ff8800, #ffcc00);
+        }
+        
+        .bar-label {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+        
+        /* ========================================
+           Footer
+           ======================================== */
+        .app-footer {
+            text-align: center;
+            padding: 1.2rem;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(15px);
+            border-top: 1px solid rgba(255, 100, 0, 0.2);
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+        
+        /* ========================================
+           Responsive Design
+           ======================================== */
+        @media (max-width: 768px) {
+            .header-logo h1 {
+                font-size: 1.1rem;
+                letter-spacing: 1px;
+            }
+            
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .filter-group {
+                flex-direction: column;
+            }
+            
+            .filter-group select {
+                width: 100%;
+            }
+            
+            .todo-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .item-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .form-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* ========================================
+           Scrollbar แบบ Black Hole
+           ======================================== */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #000000;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #ff4400, #ff8800);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #ff6600, #ffaa00);
+        }
+    </style>
+</head>
+<body>
+    <!-- ========================================
+         Canvas สำหรับ Black Hole Animation
+         ======================================== -->
+    <canvas id="blackhole-canvas"></canvas>
+    
+    <!-- อนุภาคฝุ่นที่ถูกดูด -->
+    <div class="particles-layer" id="particles-layer"></div>
+    
+    <!-- ========================================
+         Header
+         ======================================== -->
+    <header class="app-header">
+        <div class="header-content">
+            <div class="header-logo">
+                <span class="logo-icon">🕳️</span>
+                <h1>Event Horizon</h1>
+            </div>
+            <button id="theme-toggle" class="btn-theme" title="สลับโหมด">
+                💫
+            </button>
+        </div>
+    </header>
+    
+    <!-- ========================================
+         Main Content
+         ======================================== -->
+    <main class="app-container">
+        
+        <!-- ฟอร์มเพิ่มงาน -->
+        <section class="form-section">
+            <h2>⚡ เพิ่มภารกิจ</h2>
+            
+            <form id="todo-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="task-title">📌 ชื่องาน</label>
+                        <input type="text" id="task-title" placeholder="ระบุชื่องาน..." required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="task-subject">📚 รายวิชา</label>
+                        <select id="task-subject" required>
+                            <option value="">-- เลือกรายวิชา --</option>
+                            <option value="คณิตศาสตร์">คณิตศาสตร์</option>
+                            <option value="วิทยาศาสตร์">วิทยาศาสตร์</option>
+                            <option value="ภาษาไทย">ภาษาไทย</option>
+                            <option value="ภาษาอังกฤษ">ภาษาอังกฤษ</option>
+                            <option value="สังคมศึกษา">สังคมศึกษา</option>
+                            <option value="ประวัติศาสตร์">ประวัติศาสตร์</option>
+                            <option value="คอมพิวเตอร์">คอมพิวเตอร์</option>
+                            <option value="การงานอาชีพ">การงานอาชีพ</option>
+                            <option value="สุขศึกษา">สุขศึกษา</option>
+                            <option value="ศิลปะ">ศิลปะ</option>
+                            <option value="อื่นๆ">อื่นๆ</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="task-due">📅 กำหนดส่ง</label>
+                        <input type="date" id="task-due" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="task-priority">⚠️ ความสำคัญ</label>
+                        <select id="task-priority" required>
+                            <option value="ต่ำ">◯ ต่ำ</
